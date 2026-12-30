@@ -1,0 +1,6 @@
+{
+  "name": "BLUEHOST SCANNER",
+  "description": "AI-powered multi-layer cyber threat detection platform for phishing URLs, malicious emails, suspicious files, and network anomalies with explainable risk scoring, alerts, and PDF reporting.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
