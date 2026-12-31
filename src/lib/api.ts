@@ -8,12 +8,26 @@ export function getAuthToken(): string | null {
   return memoryToken;
 }
 
+const API_BASE = (import.meta.env.VITE_API_BASE_URL || '').trim().replace(/\/+$/, '');
+
+function resolveApiUrl(path: string): string {
+  if (/^https?:\/\//i.test(path)) return path;
+  if (!API_BASE) return path;
+  return `${API_BASE}${path.startsWith('/') ? '' : '/'}${path}`;
+}
+
 async function parseError(res: Response): Promise<string> {
-  try {
-    const data = await res.json();
-    if (data && typeof data.error === 'string') return data.error;
-  } catch {
-    // Fallback
+  const contentType = res.headers.get('content-type') || '';
+  if (contentType.includes('application/json')) {
+    try {
+      const data = await res.json();
+      if (data && typeof data.error === 'string') return data.error;
+    } catch {
+      // Fallback
+    }
+  }
+  if (res.status === 404 && !contentType.includes('application/json')) {
+    return 'Backend API server is unreachable on this static host. Deploy the full-stack server or set VITE_API_BASE_URL.';
   }
   return `Request failed (${res.status})`;
 }
@@ -27,9 +41,13 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}): Prom
     headers.set('Content-Type', 'application/json');
   }
 
-  const res = await fetch(path, { ...options, headers });
+  const res = await fetch(resolveApiUrl(path), { ...options, headers });
   if (!res.ok) {
     throw new Error(await parseError(res));
+  }
+  const contentType = res.headers.get('content-type') || '';
+  if (!contentType.includes('application/json')) {
+    throw new Error('Backend API server is unreachable on this static host. Deploy the full-stack server or set VITE_API_BASE_URL.');
   }
   return res.json() as Promise<T>;
 }
@@ -39,7 +57,7 @@ export async function downloadProtectedFile(path: string, fallbackFilename: stri
   if (memoryToken) {
     headers.set('Authorization', `Bearer ${memoryToken}`);
   }
-  const res = await fetch(path, { headers });
+  const res = await fetch(resolveApiUrl(path), { headers });
   if (!res.ok) {
     throw new Error(await parseError(res));
   }
