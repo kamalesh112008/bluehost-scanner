@@ -18,8 +18,8 @@ RUN npm run build
 RUN mkdir -p /app/instance
 
 ENV NODE_ENV=production
-ENV PORT=3000
+ENV PORT=8080
 
-EXPOSE 3000
+EXPOSE 8080
 
 CMD ["node", "server.ts"]
