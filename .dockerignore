@@ -1,0 +1,11 @@
+node_modules
+dist
+instance
+.git
+.github
+.aistudio
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store

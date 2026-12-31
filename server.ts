@@ -4,7 +4,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import multer from 'multer';
-import { createServer as createViteServer } from 'vite';
 import { db, hashPassword, initializeDatabase, verifyPassword } from './server/database.ts';
 import { analyzeEmail, parseEmlContent } from './server/modules/emailDetector.ts';
 import { analyzeFileBuffer } from './server/modules/fileAnalyzer.ts';
@@ -1321,6 +1320,10 @@ app.patch('/api/settings', requireAuth, requireAdmin, (req, res) => {
 // VITE MIDDLEWARE / STATIC SERVING
 // ------------------------------------------------------------------
 
+app.get('/api/health', (_req, res) => {
+  res.json({ ok: true });
+});
+
 async function startServer() {
   const PORT = Number(process.env.PORT || 3000);
   const isProd = process.env.NODE_ENV === 'production' && fs.existsSync(path.resolve(process.cwd(), 'dist', 'index.html'));
@@ -1336,6 +1339,7 @@ async function startServer() {
       res.sendFile(path.join(distDir, 'index.html'));
     });
   } else {
+    const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',
