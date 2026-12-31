@@ -26,8 +26,8 @@ async function parseError(res: Response): Promise<string> {
       // Fallback
     }
   }
-  if (res.status === 404 && !contentType.includes('application/json')) {
-    return 'Backend API server is unreachable on this static host. Deploy the full-stack server or set VITE_API_BASE_URL.';
+  if ((res.status === 404 || res.status === 405) && !contentType.includes('application/json')) {
+    return `This host only serves static files and rejected the API request (${res.status}). Deploy the full-stack Node.js backend and set VITE_API_BASE_URL.`;
   }
   return `Request failed (${res.status})`;
 }
